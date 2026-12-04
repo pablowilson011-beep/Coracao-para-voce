@@ -229,9 +229,7 @@
 
     <div class="actions">
       <button class="btn" id="btnChuva">❤️ Chuva de Amor</button>
-      <button class="btn btn-secondary" id="btnMusica">🎵 Planos - BK'</button>
-      <input type="file" id="audioFileInput" accept="audio/*" style="display:none">
-      <audio id="audioPlayer" src="planos.mp3" preload="auto" loop></audio>
+      <button class="btn btn-secondary" id="btnMusica">🎵 Música</button>
     </div>
   </div>
 
@@ -373,25 +371,19 @@
       }
     });
 
-        // --- Música: "Planos" - BK' (feat. Luccas Carlos) ---
-    // Suporte tanto para ficheiro áudio (ex.: planos.mp3 ou carregado pelo telemóvel) como sintetizador Web Audio
-    const audioPlayer = document.getElementById('audioPlayer');
-    const audioFileInput = document.getElementById('audioFileInput');
+    // --- Melodia Romântica (Web Audio API) ---
     let audioCtx = null;
     let isPlaying = false;
     let musicInterval = null;
-    let synthPlaying = false;
 
-    // Harmonias e notas inspiradas na melodia de "Planos" - BK' / Luccas Carlos
-    function playNote(freq, start, duration, gainLevel = 0.16) {
-      if (!audioCtx) return;
+    function playNote(freq, start, duration) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'triangle'; // Som mais aveludado e acústico (R&B/Lo-fi)
+      osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, start);
       
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(gainLevel, start + 0.06);
+      gain.gain.linearRampToValueAtTime(0.18, start + 0.05);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
       osc.connect(gain);
@@ -400,98 +392,43 @@
       osc.stop(start + duration);
     }
 
-    function playChord(notes, start, duration) {
-      notes.forEach(f => playNote(f, start, duration, 0.08));
-    }
-
-    function playPlanosMelody() {
-      if (!audioCtx || !isPlaying || audioPlayer.src && !audioPlayer.paused) return;
-      
-      let now = audioCtx.currentTime;
-      // Progressão suave de acordes (Bm7 - G7M - D7M - F#m7)
-      playChord([246.94, 293.66, 369.99, 440.00], now + 0.0, 1.4); // Bm7
-      playChord([196.00, 246.94, 293.66, 369.99], now + 1.5, 1.4); // G7M
-      playChord([146.83, 220.00, 293.66, 369.99], now + 3.0, 1.4); // D7M
-      playChord([185.00, 220.00, 277.18, 369.99], now + 4.5, 1.4); // F#m7
-
-      // Melodia vocal marcante inspirada no refrão de "Planos"
-      const leadNotes = [
-        { f: 369.99, d: 0.35, t: 0.1 },  // F#4
-        { f: 440.00, d: 0.35, t: 0.5 },  // A4
-        { f: 493.88, d: 0.55, t: 0.9 },  // B4
-        { f: 440.00, d: 0.40, t: 1.6 },  // A4
-        { f: 369.99, d: 0.50, t: 2.1 },  // F#4
-        { f: 293.66, d: 0.40, t: 2.7 },  // D4
-        { f: 329.63, d: 0.50, t: 3.2 },  // E4
-        { f: 369.99, d: 0.70, t: 3.8 },  // F#4
-        { f: 293.66, d: 0.80, t: 4.8 }   // D4
+    function playMelody() {
+      const melody = [
+        { f: 329.63, d: 0.6 }, // E4
+        { f: 392.00, d: 0.6 }, // G4
+        { f: 440.00, d: 0.6 }, // A4
+        { f: 523.25, d: 0.8 }, // C5
+        { f: 493.88, d: 0.6 }, // B4
+        { f: 440.00, d: 0.6 }, // A4
+        { f: 392.00, d: 0.8 }, // G4
+        { f: 329.63, d: 1.0 }  // E4
       ];
-
-      leadNotes.forEach(n => {
-        playNote(n.f, now + n.t, n.d, 0.18);
+      let now = audioCtx.currentTime;
+      melody.forEach(n => {
+        playNote(n.f, now, n.d);
+        now += n.d * 0.85;
       });
     }
 
-    const btnMusica = document.getElementById('btnMusica');
-
-    function startMusic() {
-      isPlaying = true;
-      btnMusica.textContent = '⏸️ Pausar Planos';
-
-      // Tenta reproduzir ficheiro áudio se existir
-      if (audioPlayer && audioPlayer.src && audioPlayer.src !== window.location.href) {
-        audioPlayer.play().then(() => {
-          synthPlaying = false;
-        }).catch(() => {
-          // Se não houver ficheiro ou for bloqueado, usa o sintetizador melódico
-          startSynthesizer();
-        });
-      } else {
-        startSynthesizer();
-      }
-    }
-
-    function startSynthesizer() {
-      synthPlaying = true;
+    document.getElementById('btnMusica').addEventListener('click', () => {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
-      playPlanosMelody();
-      clearInterval(musicInterval);
-      musicInterval = setInterval(playPlanosMelody, 6200);
-    }
 
-    function stopMusic() {
-      isPlaying = false;
-      btnMusica.textContent = '🎵 Planos - BK'';
-      if (audioPlayer) {
-        audioPlayer.pause();
-      }
-      clearInterval(musicInterval);
-    }
-
-    btnMusica.addEventListener('click', () => {
       if (!isPlaying) {
-        startMusic();
+        isPlaying = true;
+        document.getElementById('btnMusica').textContent = '⏸️ Pausar';
+        playMelody();
+        musicInterval = setInterval(playMelody, 5000);
       } else {
-        stopMusic();
+        isPlaying = false;
+        clearInterval(musicInterval);
+        document.getElementById('btnMusica').textContent = '🎵 Música';
       }
     });
-
-    if (audioFileInput) {
-      audioFileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          const url = URL.createObjectURL(file);
-          audioPlayer.src = url;
-          stopMusic();
-          startMusic();
-        }
-      });
-    }
 
     // --- Floating Heart Particles Canvas ---
     const canvas = document.getElementById('canvas-hearts');
