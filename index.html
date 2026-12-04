@@ -421,6 +421,237 @@
         transform: translate(-50%, -160px) scale(0.9) rotate(-15deg);
       }
     }
+  
+    /* Agenda de Encontros e Compromissos */
+    .agenda-card {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 105, 180, 0.3);
+      border-radius: 20px;
+      padding: 16px 14px;
+      width: 100%;
+      max-width: 350px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .agenda-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .agenda-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffd6e6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-add-event {
+      background: linear-gradient(135deg, #ff407d, #ff758c);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(255, 64, 125, 0.4);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-add-event:active {
+      transform: scale(0.93);
+    }
+
+    /* Formulário de adicionar/editar */
+    .event-form-box {
+      display: none;
+      background: rgba(20, 6, 26, 0.75);
+      border: 1px solid rgba(255, 105, 180, 0.4);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .event-form-box.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .form-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff9bbb;
+    }
+
+    .form-input {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #fff;
+      font-size: 0.82rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      border-color: #ff407d;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-save-event {
+      background: #ff407d;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel-event {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Lista de compromissos */
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .events-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .events-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 64, 125, 0.5);
+      border-radius: 4px;
+    }
+
+    .event-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .event-item:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .event-main {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 2px;
+    }
+
+    .event-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .event-datetime {
+      font-size: 0.73rem;
+      color: #ffb3cc;
+      font-weight: 600;
+    }
+
+    .event-countdown {
+      font-size: 0.68rem;
+      color: #ffd6e6;
+      opacity: 0.9;
+      font-style: italic;
+    }
+
+    .event-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-event-action {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: #fff;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-event-action:active {
+      transform: scale(0.9);
+    }
+
+    .btn-event-edit {
+      background: rgba(255, 180, 0, 0.35);
+    }
+
+    .btn-event-del {
+      background: rgba(255, 50, 50, 0.35);
+    }
+
+    .no-events-msg {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 12px 0;
+      text-align: center;
+    }
+
   </style>
 </head>
 <body>
@@ -430,10 +661,10 @@
   <div class="container">
     <div class="title-box" id="animated-title"></div>
 
-    <!-- Contador de Amor desde 14/01/2024 -->
+    <!-- Contador de Amor desde 14/01/2025 -->
     <div class="timer-card">
       <div class="timer-title">
-        <span>💍</span> Juntos desde 14/01/2024 <span>✨</span>
+        <span>💍</span> Juntos desde 14/01/2025 <span>✨</span>
       </div>
       <div class="timer-counter" id="loveCounter">
         Calculando dias de amor...
@@ -470,6 +701,47 @@
       <audio id="audioPlayer" src="planos.mp3" preload="auto" loop></audio>
     </div>
 
+    
+    <!-- Agenda de Encontros & Compromissos -->
+    <div class="agenda-card">
+      <div class="agenda-header">
+        <div class="agenda-title">
+          <span>📅</span> Nossos Encontros & Planos
+        </div>
+        <button class="btn-add-event" id="btnToggleAddEvent">+ Novo</button>
+      </div>
+
+      <!-- Formulário de cadastro/edição -->
+      <div class="event-form-box" id="eventFormBox">
+        <input type="hidden" id="eventEditId" value="">
+        <div class="form-group">
+          <label>Nome do Compromisso / Encontro:</label>
+          <input type="text" class="form-input" id="eventTitleInput" placeholder="Ex: Jantar romântico, Cinema...">
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex: 1.2;">
+            <label>Data:</label>
+            <input type="date" class="form-input" id="eventDateInput">
+          </div>
+          <div class="form-group" style="flex: 0.9;">
+            <label>Hora:</label>
+            <input type="time" class="form-input" id="eventTimeInput" value="20:00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Local ou Detalhe (opcional):</label>
+          <input type="text" class="form-input" id="eventNoteInput" placeholder="Ex: Nosso restaurante favorito...">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel-event" id="btnCancelEvent">Cancelar</button>
+          <button type="button" class="btn-save-event" id="btnSaveEvent">Salvar</button>
+        </div>
+      </div>
+
+      <!-- Lista de compromissos -->
+      <div class="events-list" id="eventsList"></div>
+    </div>
+
     <!-- Telefones / WhatsApp -->
     <div class="contacts-card">
       <div class="contacts-header">
@@ -496,15 +768,15 @@
   </div>
 
   <script>
-    // --- Contador em tempo real desde 14/01/2024 ---
-    const startDate = new Date(2024, 0, 14, 0, 0, 0); // 14 de Janeiro de 2024
+    // --- Contador em tempo real desde 14/01/2025 ---
+    const startDate = new Date(2025, 0, 14, 0, 0, 0); // 14 de Janeiro de 2024
 
     function updateCounter() {
       const now = new Date();
       const diffMs = now - startDate;
 
       if (diffMs < 0) {
-        document.getElementById('loveCounter').textContent = "Início: 14/01/2024";
+        document.getElementById('loveCounter').textContent = "Início: 14/01/2025";
         return;
       }
 
@@ -888,6 +1160,271 @@
       requestAnimationFrame(animate);
     }
     animate();
+  
+    // --- Agenda de Encontros e Compromissos ---
+    const STORAGE_KEY = 'agenda_pablo_yasmin_v1';
+
+    let eventsData = [];
+
+    // Carrega dados salvos ou lista inicial romântica
+    function loadEvents() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          eventsData = JSON.parse(saved);
+        } else {
+          // Exemplos pré-cadastrados fofos
+          eventsData = [
+            {
+              id: 'ev_' + Date.now() + '_1',
+              title: 'Jantar Romântico à Luz de Velas 🍷',
+              date: '2025-02-14',
+              time: '20:00',
+              note: 'Nosso cantinho especial'
+            },
+            {
+              id: 'ev_' + Date.now() + '_2',
+              title: 'Cineminha & Pipoca juntinhos 🎬',
+              date: '2025-02-22',
+              time: '19:30',
+              note: 'Sessão abraçadinhos'
+            },
+            {
+              id: 'ev_' + Date.now() + '_3',
+              title: 'Passeio Especial a Dois 🌸',
+              date: '2025-03-08',
+              time: '16:00',
+              note: 'Dia todinho nosso'
+            }
+          ];
+          saveEvents();
+        }
+      } catch (err) {
+        eventsData = [];
+      }
+      renderEvents();
+    }
+
+    function saveEvents() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(eventsData));
+      } catch (e) {}
+    }
+
+    function formatDateDisplay(dateStr, timeStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const day = parts[2];
+      const month = parts[1];
+      const year = parts[0];
+      return `${day}/${month}/${year}${timeStr ? ' às ' + timeStr : ''}`;
+    }
+
+    function getEventStatus(dateStr, timeStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      let [hh, mm] = [23, 59];
+      if (timeStr) {
+        [hh, mm] = timeStr.split(':').map(Number);
+      }
+      const target = new Date(y, m - 1, d, hh, mm, 0);
+      const now = new Date();
+      const diffMs = target - now;
+
+      if (diffMs < -24 * 3600 * 1000) {
+        return '✨ Momento guardado no coração';
+      } else if (diffMs < 0) {
+        return '❤️ É hoje!';
+      }
+
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      if (diffDays === 0) return '❤️ É hoje!';
+      if (diffDays === 1) return '⏳ É amanhã!';
+      return `⏳ Faltam ${diffDays} dias`;
+    }
+
+    function renderEvents() {
+      const listEl = document.getElementById('eventsList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (eventsData.length === 0) {
+        listEl.innerHTML = '<div class="no-events-msg">Nenhum compromisso agendado ainda.<br>Clique em "+ Novo" para marcar nosso próximo encontro! 💕</div>';
+        return;
+      }
+
+      // Ordenar por data
+      const sorted = [...eventsData].sort((a, b) => {
+        const dtA = (a.date || '') + ' ' + (a.time || '');
+        const dtB = (b.date || '') + ' ' + (b.time || '');
+        return dtA.localeCompare(dtB);
+      });
+
+      sorted.forEach(ev => {
+        const item = document.createElement('div');
+        item.className = 'event-item';
+
+        const mainDiv = document.createElement('div');
+        mainDiv.className = 'event-main';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'event-name';
+        nameSpan.textContent = ev.title;
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'event-datetime';
+        dateSpan.textContent = '🗓️ ' + formatDateDisplay(ev.date, ev.time) + (ev.note ? ' • ' + ev.note : '');
+
+        const countdownSpan = document.createElement('span');
+        countdownSpan.className = 'event-countdown';
+        countdownSpan.textContent = getEventStatus(ev.date, ev.time);
+
+        mainDiv.appendChild(nameSpan);
+        mainDiv.appendChild(dateSpan);
+        mainDiv.appendChild(countdownSpan);
+
+        const btnsDiv = document.createElement('div');
+        btnsDiv.className = 'event-btns';
+
+        // Botão Editar
+        const btnEdit = document.createElement('button');
+        btnEdit.className = 'btn-event-action btn-event-edit';
+        btnEdit.innerHTML = '✏️';
+        btnEdit.title = 'Editar compromisso';
+        btnEdit.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditForm(ev.id);
+        });
+
+        // Botão Excluir
+        const btnDel = document.createElement('button');
+        btnDel.className = 'btn-event-action btn-event-del';
+        btnDel.innerHTML = '🗑️';
+        btnDel.title = 'Remover compromisso';
+        btnDel.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm(`Remover "${ev.title}" da agenda?`)) {
+            deleteEvent(ev.id);
+          }
+        });
+
+        btnsDiv.appendChild(btnEdit);
+        btnsDiv.appendChild(btnDel);
+
+        item.appendChild(mainDiv);
+        item.appendChild(btnsDiv);
+        listEl.appendChild(item);
+      });
+    }
+
+    const formBox = document.getElementById('eventFormBox');
+    const editIdInput = document.getElementById('eventEditId');
+    const titleInput = document.getElementById('eventTitleInput');
+    const dateInput = document.getElementById('eventDateInput');
+    const timeInput = document.getElementById('eventTimeInput');
+    const noteInput = document.getElementById('eventNoteInput');
+
+    function openAddForm() {
+      editIdInput.value = '';
+      titleInput.value = '';
+      // Default to tomorrow's date
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+      timeInput.value = '20:00';
+      noteInput.value = '';
+
+      formBox.classList.add('active');
+      titleInput.focus();
+    }
+
+    function openEditForm(id) {
+      const ev = eventsData.find(e => e.id === id);
+      if (!ev) return;
+      editIdInput.value = ev.id;
+      titleInput.value = ev.title || '';
+      dateInput.value = ev.date || '';
+      timeInput.value = ev.time || '20:00';
+      noteInput.value = ev.note || '';
+
+      formBox.classList.add('active');
+      titleInput.focus();
+    }
+
+    function closeForm() {
+      formBox.classList.remove('active');
+      editIdInput.value = '';
+    }
+
+    function deleteEvent(id) {
+      eventsData = eventsData.filter(e => e.id !== id);
+      saveEvents();
+      renderEvents();
+    }
+
+    document.getElementById('btnToggleAddEvent').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (formBox.classList.contains('active')) {
+        closeForm();
+      } else {
+        openAddForm();
+      }
+    });
+
+    document.getElementById('btnCancelEvent').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeForm();
+    });
+
+    document.getElementById('btnSaveEvent').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const title = titleInput.value.trim();
+      const date = dateInput.value;
+      const time = timeInput.value;
+      const note = noteInput.value.trim();
+      const editId = editIdInput.value;
+
+      if (!title) {
+        alert('Por favor, informe o nome do compromisso ou encontro!');
+        titleInput.focus();
+        return;
+      }
+
+      if (!date) {
+        alert('Por favor, selecione a data do encontro!');
+        dateInput.focus();
+        return;
+      }
+
+      if (editId) {
+        // Editando
+        const idx = eventsData.findIndex(e => e.id === editId);
+        if (idx !== -1) {
+          eventsData[idx] = { id: editId, title, date, time, note };
+        }
+      } else {
+        // Novo
+        eventsData.push({
+          id: 'ev_' + Date.now(),
+          title,
+          date,
+          time,
+          note
+        });
+      }
+
+      saveEvents();
+      renderEvents();
+      closeForm();
+    });
+
+    // Inicia a agenda
+    loadEvents();
+
   </script>
 </body>
 </html>
