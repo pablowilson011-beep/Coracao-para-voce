@@ -786,19 +786,22 @@
         <button class="btn-config-cloud" id="btnToggleCloudConfig">☁️ Configurar Nuvem</button>
       </div>
 
-      <!-- Painel de Configuração da Nuvem (Firebase) -->
+      <!-- Painel de Configuração da Nuvem (Supabase) -->
       <div class="cloud-modal" id="cloudConfigBox">
-        <div style="font-weight: 700; color: #ff9bbb; margin-bottom: 4px;">🔗 Sincronização em Tempo Real (Firebase)</div>
+        <div style="font-weight: 700; color: #ff9bbb; margin-bottom: 4px;">⚡ Sincronização em Tempo Real (Supabase)</div>
         <div style="font-size: 0.66rem; opacity: 0.85; margin-bottom: 8px;">
-          Cole abaixo a URL ou a configuração do seu banco Firebase (Realtime Database) para que ambos vejam e editem juntos:
+          Insira abaixo a <strong>URL do Projeto</strong> e a <strong>Chave Anon (pública)</strong> do seu Supabase:
         </div>
-        <label style="font-size: 0.66rem; color: #ff9bbb;">URL do Banco de Dados (Database URL):</label>
-        <input type="text" id="firebaseDbUrlInput" placeholder="Ex: https://pablo-yasmin-default-rtdb.firebaseio.com">
-        <label style="font-size: 0.66rem; color: #ff9bbb;">Ou Cole a Configuração JSON / Objeto do Firebase:</label>
-        <textarea id="firebaseConfigJsonInput" rows="3" placeholder='{"databaseURL": "https://..."}'></textarea>
-        <div style="display:flex; justify-content: flex-end; gap: 6px;">
-          <button type="button" class="btn-cancel-event" id="btnCloseCloudConfig">Fechar</button>
-          <button type="button" class="btn-save-event" id="btnSaveCloudConfig">Salvar Conexão</button>
+        <label style="font-size: 0.66rem; color: #ff9bbb;">Project URL:</label>
+        <input type="text" id="supabaseUrlInput" placeholder="https://seu-projeto.supabase.co">
+        <label style="font-size: 0.66rem; color: #ff9bbb;">Anon / Public Key:</label>
+        <input type="text" id="supabaseKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+          <span style="font-size: 0.62rem; color: #ffd6e6; opacity: 0.8;">Tabela: <code>agenda_casal</code></span>
+          <div style="display:flex; gap: 6px;">
+            <button type="button" class="btn-cancel-event" id="btnCloseCloudConfig">Fechar</button>
+            <button type="button" class="btn-save-event" id="btnSaveCloudConfig">Salvar Conexão</button>
+          </div>
         </div>
       </div>
 
@@ -859,9 +862,8 @@
   </div>
 
   
-  <!-- Firebase SDK para Banco de Dados Compartilhado em Tempo Real -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Supabase JS Client para Banco de Dados em Tempo Real -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // --- Contador em tempo real desde 14/01/2025 ---
     const startDate = new Date(2025, 0, 14, 0, 0, 0); // 14 de Janeiro de 2024
@@ -1257,15 +1259,19 @@
     animate();
   
     
-    // --- Agenda de Encontros e Compromissos com Sincronização em Nuvem (Firebase) ---
+    // --- Agenda de Encontros e Compromissos com Sincronização em Tempo Real (Supabase) ---
     const STORAGE_KEY = 'agenda_pablo_yasmin_v1';
-    const CLOUD_CONFIG_KEY = 'agenda_firebase_config_v1';
+    const CLOUD_CONFIG_KEY = 'agenda_supabase_config_v1';
+
+    // Cole suas credenciais aqui para que funcione automaticamente no celular de todos:
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_KEY = '';
 
     let eventsData = [];
-    let firebaseDb = null;
-    let firebaseEventsRef = null;
+    let supabaseClient = null;
+    let realtimeChannel = null;
 
-    // Exemplos iniciais
+    // Compromissos padrão
     const defaultEvents = [
       {
         id: 'ev_init_1',
@@ -1306,59 +1312,95 @@
       }
     }
 
-    function initFirebaseSync() {
-      // 1. Tenta carregar configuração salva
+    async function initSupabaseSync() {
       let config = null;
       try {
-        const savedConfig = localStorage.getItem(CLOUD_CONFIG_KEY);
-        if (savedConfig) {
-          config = JSON.parse(savedConfig);
-        }
+        const saved = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (saved) config = JSON.parse(saved);
       } catch (e) {}
 
-      // Se houver script e configuração do Firebase
-      if (typeof firebase !== 'undefined' && config && (config.databaseURL || config.apiKey)) {
+      const activeUrl = (config && config.url) ? config.url : DEFAULT_SUPABASE_URL;
+      const activeKey = (config && config.key) ? config.key : DEFAULT_SUPABASE_KEY;
+
+      if (window.supabase && activeUrl && activeKey) {
+        config = { url: activeUrl, key: activeKey };
         try {
-          if (!firebase.apps.length) {
-            firebase.initializeApp(config);
+          updateSyncUI('Conectando ao Supabase...', false);
+          supabaseClient = window.supabase.createClient(config.url, config.key);
+
+          // Carrega os dados da tabela
+          await loadFromSupabase();
+
+          // Inscreve-se nas alterações em tempo real via Postgres Changes
+          if (realtimeChannel) {
+            supabaseClient.removeChannel(realtimeChannel);
           }
-          firebaseDb = firebase.database();
-          firebaseEventsRef = firebaseDb.ref('agenda_casal');
 
-          updateSyncUI('Conectando...', false);
-
-          // Escuta alterações em tempo real de qualquer pessoa!
-          firebaseEventsRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-              // Converte objeto do Firebase para array
-              if (Array.isArray(data)) {
-                eventsData = data.filter(Boolean);
-              } else {
-                eventsData = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+          realtimeChannel = supabaseClient
+            .channel('agenda-realtime')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'agenda_casal' }, (payload) => {
+              loadFromSupabase(true);
+            })
+            .subscribe((status) => {
+              if (status === 'SUBSCRIBED') {
+                updateSyncUI('Sincronizado em Tempo Real (Supabase)', true);
               }
-            } else {
-              // Se o banco estiver vazio pela 1a vez, popula com os padrões
-              eventsData = [...defaultEvents];
-              syncToCloud();
-            }
-            // Guarda cópia local de segurança
-            saveLocalBackup();
-            renderEvents();
-            updateSyncUI('Sincronizado em Tempo Real', true);
-          }, (err) => {
-            console.warn('Erro ao conectar ao Firebase:', err);
-            fallbackToLocal('Modo Offline (Verifique Regras)');
-          });
+            });
 
           return;
         } catch (err) {
-          console.error('Falha ao inicializar Firebase:', err);
+          console.warn('Erro ao conectar ao Supabase:', err);
+          fallbackToLocal('Falha na conexão Supabase');
+          return;
         }
       }
 
-      // Se ainda não configurou as chaves do Firebase
-      fallbackToLocal('Modo Local (Clique em Configurar)');
+      fallbackToLocal('Modo Local (Configure o Supabase)');
+    }
+
+    async function loadFromSupabase(silent = false) {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('agenda_casal')
+          .select('*')
+          .order('date', { ascending: true });
+
+        if (error) {
+          console.warn('Erro na consulta ao Supabase:', error.message);
+          if (!silent) fallbackToLocal('Tabela não encontrada ou permissão');
+          return;
+        }
+
+        if (data && data.length > 0) {
+          eventsData = data.map(item => ({
+            id: String(item.id),
+            title: item.title,
+            date: item.date,
+            time: item.time || '',
+            note: item.note || ''
+          }));
+        } else {
+          // Se a tabela estiver vazia, adiciona os eventos padrão
+          eventsData = [...defaultEvents];
+          for (const ev of eventsData) {
+            await supabaseClient.from('agenda_casal').upsert({
+              id: ev.id,
+              title: ev.title,
+              date: ev.date,
+              time: ev.time,
+              note: ev.note
+            });
+          }
+        }
+
+        saveLocalBackup();
+        renderEvents();
+        updateSyncUI('Sincronizado em Tempo Real', true);
+      } catch (e) {
+        console.warn('Erro ao ler do Supabase:', e);
+        if (!silent) fallbackToLocal('Modo Offline');
+      }
     }
 
     function fallbackToLocal(msg) {
@@ -1383,22 +1425,24 @@
       } catch (e) {}
     }
 
-    function syncToCloud() {
+    async function pushEventToCloud(evItem, isDelete = false) {
       saveLocalBackup();
-      if (firebaseEventsRef) {
-        // Envia para o banco de dados online para atualizar o outro celular na hora
-        const payload = {};
-        eventsData.forEach(ev => {
-          payload[ev.id] = {
-            title: ev.title || '',
-            date: ev.date || '',
-            time: ev.time || '',
-            note: ev.note || ''
-          };
-        });
-        firebaseEventsRef.set(payload).catch((err) => {
-          console.warn('Falha no upload para nuvem:', err);
-        });
+      if (!supabaseClient) return;
+
+      try {
+        if (isDelete) {
+          await supabaseClient.from('agenda_casal').delete().eq('id', evItem.id);
+        } else {
+          await supabaseClient.from('agenda_casal').upsert({
+            id: evItem.id,
+            title: evItem.title,
+            date: evItem.date,
+            time: evItem.time,
+            note: evItem.note
+          });
+        }
+      } catch (err) {
+        console.warn('Erro ao sincronizar alteração no Supabase:', err);
       }
     }
 
@@ -1548,9 +1592,12 @@
     }
 
     function deleteEvent(id) {
+      const ev = eventsData.find(e => e.id === id);
       eventsData = eventsData.filter(e => e.id !== id);
       renderEvents();
-      syncToCloud();
+      if (ev) {
+        pushEventToCloud(ev, true);
+      }
     }
 
     document.getElementById('btnToggleAddEvent').addEventListener('click', (e) => {
@@ -1567,7 +1614,7 @@
       closeForm();
     });
 
-    document.getElementById('btnSaveEvent').addEventListener('click', (e) => {
+    document.getElementById('btnSaveEvent').addEventListener('click', async (e) => {
       e.stopPropagation();
       const title = titleInput.value.trim();
       const date = dateInput.value;
@@ -1587,33 +1634,37 @@
         return;
       }
 
+      let targetItem = null;
+
       if (editId) {
         const idx = eventsData.findIndex(e => e.id === editId);
+        targetItem = { id: editId, title, date, time, note };
         if (idx !== -1) {
-          eventsData[idx] = { id: editId, title, date, time, note };
+          eventsData[idx] = targetItem;
         }
       } else {
-        eventsData.push({
+        targetItem = {
           id: 'ev_' + Date.now(),
           title,
           date,
           time,
           note
-        });
+        };
+        eventsData.push(targetItem);
       }
 
       renderEvents();
-      syncToCloud();
+      pushEventToCloud(targetItem);
       closeForm();
     });
 
-    // --- Modal de Conexão com a Nuvem ---
+    // --- Modal de Conexão com o Supabase ---
     const cloudBox = document.getElementById('cloudConfigBox');
     const btnToggleCloud = document.getElementById('btnToggleCloudConfig');
     const btnCloseCloud = document.getElementById('btnCloseCloudConfig');
     const btnSaveCloud = document.getElementById('btnSaveCloudConfig');
-    const dbUrlInput = document.getElementById('firebaseDbUrlInput');
-    const configJsonInput = document.getElementById('firebaseConfigJsonInput');
+    const supabaseUrlInput = document.getElementById('supabaseUrlInput');
+    const supabaseKeyInput = document.getElementById('supabaseKeyInput');
 
     if (btnToggleCloud) {
       btnToggleCloud.addEventListener('click', () => {
@@ -1622,8 +1673,8 @@
           const cur = localStorage.getItem(CLOUD_CONFIG_KEY);
           if (cur) {
             const parsed = JSON.parse(cur);
-            if (parsed.databaseURL) dbUrlInput.value = parsed.databaseURL;
-            configJsonInput.value = cur;
+            if (parsed.url) supabaseUrlInput.value = parsed.url;
+            if (parsed.key) supabaseKeyInput.value = parsed.key;
           }
         } catch (e) {}
       });
@@ -1637,37 +1688,24 @@
 
     if (btnSaveCloud) {
       btnSaveCloud.addEventListener('click', () => {
-        let conf = {};
-        const rawJson = configJsonInput.value.trim();
-        const rawUrl = dbUrlInput.value.trim();
+        const url = supabaseUrlInput.value.trim();
+        const key = supabaseKeyInput.value.trim();
 
-        if (rawJson) {
-          try {
-            conf = JSON.parse(rawJson);
-          } catch (e) {
-            alert('O JSON informado não é válido. Verifique as aspas e chaves.');
-            return;
-          }
-        }
-        if (rawUrl) {
-          conf.databaseURL = rawUrl;
-        }
-
-        if (!conf.databaseURL && !conf.apiKey) {
-          alert('Por favor, informe ao menos a URL do seu Realtime Database.');
+        if (!url || !key) {
+          alert('Por favor, preencha tanto a URL do Projeto quanto a chave Anon.');
           return;
         }
 
-        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(conf));
+        const config = { url, key };
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(config));
         cloudBox.classList.remove('active');
-        alert('Configuração de nuvem salva! A página será reiniciada para sincronizar.');
+        alert('Configuração do Supabase salva! A página será reiniciada para sincronizar.');
         window.location.reload();
       });
     }
 
-    // Inicia a sincronização com o banco em nuvem
-    initFirebaseSync();
-
+    // Inicializa a conexão com o Supabase
+    initSupabaseSync();
   </script>
 </body>
 </html>
